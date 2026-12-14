@@ -17,14 +17,14 @@ const ROOT = __dirname;
 const rel = p => path.join(ROOT, p);
 const hash = p => crypto.createHash("sha256").update(fs.readFileSync(rel(p))).digest("hex").slice(0, 8);
 
-const ASSETS = ["assets/fonts.css", "assets/app.css", "data/games.js", "data/scores.js", "data/prices.js", "data/reviews.js", "data/meta.js", "assets/app.js"];
+const ASSETS = ["assets/fonts.css", "assets/app.css", "data/games.js", "data/scores.js", "data/prices.js", "data/reviews.js", "data/meta.js", "data/library.js", "assets/app.js"];
 const V = Object.fromEntries(ASSETS.map(a => [a, a + "?v=" + hash(a)]));
 
 // The service worker has to cache the same versioned URLs the pages ask for, or every
 // request misses the cache and offline stops working.
 const FONTS = fs.readdirSync(rel("assets/fonts")).filter(f => f.endsWith(".woff2")).sort()
   .map(f => "assets/fonts/" + f);
-const SHELL = ["./", "./index.html", "./playlist.html", "./manifest.webmanifest",
+const SHELL = ["./", "./index.html", "./playlist.html", "./library.html", "./manifest.webmanifest",
   ...ASSETS.map(a => "./" + V[a]), "./assets/icon-192.png", "./assets/icon-512.png",
   ...FONTS.map(f => "./" + f)];
 
@@ -35,7 +35,7 @@ const CACHE = "games-list-" + crypto.createHash("sha256")
 const RATE = "The first score is the players' (IGDB, weighted by how many ratings) or, under More, the critics' " +
   "(Metacritic); the blue one " +
   "beside it is yours — tap it to rate in half stars. ";
-const TAIL = "Progress is shared with the other list, saves automatically, and can be exported.";
+const TAIL = "Progress is shared with the other lists, saves automatically, and can be exported.";
 const CANON_NOTE = "Tick the box to mark a game played; the small ▶ marks the one you are playing now. Tap a game for " +
   "its prices, store links, owned and cart, to shelve it, or to note where you are. " +
   "Line under each title is the recommended way to play: NSO where available, emulator or ports when the " +
@@ -46,6 +46,11 @@ const PLAY_NOTE = "Tick the box to mark a game played; the small ▶ marks the o
   "The playlist is a view of the canon: everything that still holds up today. Console view groups Switch 2 " +
   "buys separately (60fps and not meaningfully inferior to PC). NSO where available, emulator or ports when " +
   "the game is not on NSO or mods are a meaningful upgrade. " + RATE + TAIL;
+const THOR_NOTE = "Every game on the Ayn Thor, from its Cocoon backup, in release order. Tick the box to mark a " +
+  "game played; the small ▶ marks the one you are playing now. Games that are also in the canon share their " +
+  "progress, ratings, prices and box art with it, and keep the canon's line on the best way to play. The rest " +
+  "say Cocoon and the system, with Cocoon's own score and length. Hours on the Thor come from the " +
+  "backup. To refresh it, run tools/import-cocoon.js on a new backup. " + RATE + TAIL;
 
 function page({ file, title, docTitle, desc, note }) {
   const here = f => file === f;
@@ -69,7 +74,7 @@ function page({ file, title, docTitle, desc, note }) {
 <script>/* set an explicit theme before first paint so the choice never flashes */
 try{var t=localStorage.getItem("games-list-theme-v1");if(t&&t!=="auto")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 </head>
-<body data-list="${here("index.html") ? "canon" : "playlist"}">
+<body data-list="${here("index.html") ? "canon" : here("library.html") ? "library" : "playlist"}">
 <div class="wrap">
   <header>
     <h1 class="sr-only">${title}</h1>
@@ -77,6 +82,7 @@ try{var t=localStorage.getItem("games-list-theme-v1");if(t&&t!=="auto")document.
       <nav class="tabs" aria-label="Lists">
         ${tab("./", "CANON", here("index.html"))}
         ${tab("./playlist.html", "PLAYLIST", here("playlist.html"))}
+        ${tab("./library.html", "THOR", here("library.html"))}
       </nav>
       <div class="count"><b id="nDone">0</b>/<span id="nTotal">0</span></div>
     </div>
@@ -155,7 +161,8 @@ try{var t=localStorage.getItem("games-list-theme-v1");if(t&&t!=="auto")document.
 <script src="${V["data/scores.js"]}"></script>
 <script src="${V["data/prices.js"]}"></script>
 <script src="${V["data/reviews.js"]}"></script>
-<script src="${V["data/meta.js"]}"></script>
+<script src="${V["data/meta.js"]}"></script>${here("library.html") ? `
+<script src="${V["data/library.js"]}"></script>` : ""}
 <script src="${V["assets/app.js"]}"></script>
 </body>
 </html>
@@ -168,6 +175,10 @@ fs.writeFileSync(rel("index.html"), page({
 fs.writeFileSync(rel("playlist.html"), page({
   file: "playlist.html", title: "The Playlist", docTitle: "The Playlist — Worth Playing Today",
   desc: "The games from the canon that still hold up today.", note: PLAY_NOTE }), "utf8");
+
+fs.writeFileSync(rel("library.html"), page({
+  file: "library.html", title: "The Thor", docTitle: "The Thor — Library",
+  desc: "Every game on the Ayn Thor, in release order.", note: THOR_NOTE }), "utf8");
 
 let sw = fs.readFileSync(rel("sw.js"), "utf8");
 sw = sw.replace(/const CACHE = "[^"]*";/, `const CACHE = "${CACHE}";`)
