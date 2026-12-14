@@ -11,3 +11,4 @@ tools/.reviews-run.log
 tools/.steam-reviews-cache.json
 tools/.rawg-cache.json
 tools/.steam-mc-cache.json
+tools/library-report.txt

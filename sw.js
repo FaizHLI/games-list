@@ -1,10 +1,11 @@
 // Bump this to force clients onto a fresh cache.
-const CACHE = "games-list-ba498c7145";
+const CACHE = "games-list-58c49bbc37";
 
 const SHELL = [
   "./",
   "./index.html",
   "./playlist.html",
+  "./library.html",
   "./manifest.webmanifest",
   "./assets/fonts.css?v=8ebdff78",
   "./assets/app.css?v=4f31c636",
@@ -13,7 +14,8 @@ const SHELL = [
   "./data/prices.js?v=40385452",
   "./data/reviews.js?v=96711076",
   "./data/meta.js?v=44025426",
-  "./assets/app.js?v=f9660f0e",
+  "./data/library.js?v=d98378ef",
+  "./assets/app.js?v=5cce4edd",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/fonts/press-start-2p-400-latin-ext.woff2",

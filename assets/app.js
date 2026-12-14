@@ -1,6 +1,9 @@
 // The playlist is a derived view of the same data: the games flagged in field 7.
+// The Thor tab is its own list (data/library.js), keyed the same way, so a game in
+// both shares its progress with the canon.
 const LIST = document.body.dataset.list || "canon";
-const DATA = LIST === "playlist" ? window.GAMES.filter(g => g[6]) : window.GAMES;
+const DATA = LIST === "playlist" ? window.GAMES.filter(g => g[6])
+  : LIST === "library" ? (window.LIBRARY || []) : window.GAMES;
 const CONSOLE_ORDER = ["Arcade","Atari 2600","MSX","NES","Master System","PC Engine","Game Boy","Genesis","Game Gear","SNES","Sega CD","DOS","PS1","Saturn","N64","Dreamcast","GBA","GameCube","PS2","Xbox","DS","PSP","Wii","Xbox 360","PS3","3DS","Vita","Wii U","PS4","Switch 2","PS5","PC (Steam)","PC (Other)"];
 
 const STORAGE_KEY = "games-list-progress-v1";
@@ -486,7 +489,7 @@ function paintRow(row, g){
 
   // two badges: the community's score, then yours (a faint + until you rate it)
   const c = row.querySelector(".rating"), x = communityOf(g);
-  c.textContent = fmtStars(x);
+  c.textContent = x ? fmtStars(x) : "–";   // a Thor game with no score anywhere
   c.className = "rating " + tierOf(x) + (isFallback(g) ? " alt" : "");
   c.title = communityLabel(g);
   c.setAttribute("aria-label", communityLabel(g));
@@ -506,7 +509,8 @@ function communityLabel(g){
   if (basis === "critics" && criticsOf(g) !== null) return "Metacritic " + REVIEWS[keyOf(g)].mc + " (critics)";
   const s = SCORES[keyOf(g)];
   const players = s ? "Players " + fmtStars(playersOf(g)) + " (IGDB, " + num(s.n) + " ratings)"
-                    : "List score " + g[2] + " (no IGDB score)";
+                    : !g[2] ? "No score yet"
+                    : (LIST === "library" && /^Cocoon\b/.test(g[3]) ? "Cocoon score " : "List score ") + g[2] + " (no IGDB score)";
   return isFallback(g) ? "No Metascore. " + players : players;
 }
 
