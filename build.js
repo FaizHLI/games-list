@@ -49,8 +49,7 @@ const PLAY_NOTE = "Tick the box to mark a game played; the small ▶ marks the o
 const THOR_NOTE = "Every game on the Ayn Thor, from its Cocoon backup, in release order. Tick the box to mark a " +
   "game played; the small ▶ marks the one you are playing now. Games that are also in the canon share their " +
   "progress, ratings, prices and box art with it, and keep the canon's line on the best way to play. The rest " +
-  "say Cocoon and the system, with Cocoon's own score and length. Hours on the Thor come from the " +
-  "backup. To refresh it, run tools/import-cocoon.js on a new backup. " + RATE + TAIL;
+  "say Cocoon and the system, with Cocoon's own score and length. To refresh it, run tools/import-cocoon.js on a new backup. " + RATE + TAIL;
 
 function page({ file, title, docTitle, desc, note }) {
   const here = f => file === f;

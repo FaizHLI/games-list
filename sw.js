@@ -1,5 +1,5 @@
 // Bump this to force clients onto a fresh cache.
-const CACHE = "games-list-58c49bbc37";
+const CACHE = "games-list-3d1d69e3f6";
 
 const SHELL = [
   "./",
@@ -14,7 +14,7 @@ const SHELL = [
   "./data/prices.js?v=40385452",
   "./data/reviews.js?v=96711076",
   "./data/meta.js?v=44025426",
-  "./data/library.js?v=d98378ef",
+  "./data/library.js?v=0c1fe122",
   "./assets/app.js?v=5cce4edd",
   "./assets/icon-192.png",
   "./assets/icon-512.png",

@@ -153,12 +153,11 @@ matched, worth a skim after adding pins.
 
 ### Refreshing the Thor tab
 
-Export a backup in Cocoon on the Thor (with Game data and Play History), take
-`categories/metadata/metadata_v1.jsonl` and `categories/play_history/play_history_v1.jsonl`
-out of it, and run:
+Export a backup in Cocoon on the Thor (with Game data), take
+`categories/metadata/metadata_v1.jsonl` out of it, and run:
 
 ```
-node tools/import-cocoon.js metadata_v1.jsonl play_history_v1.jsonl
+node tools/import-cocoon.js metadata_v1.jsonl
 node build.js
 ```
 
